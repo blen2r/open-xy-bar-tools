@@ -219,8 +219,8 @@ Start each line stopped, with no loop armed, transition instant.
 - [ ] The step 16 note runs its 4 steps into bar 4 and then fades with the release, as from Play
 - [ ] Bar 2's long note, which started before the start point, doesn't sound from Shift + Play (it
       did from Play). Nothing hangs, and nothing sounds that isn't on bar 3 or 4
-- [ ] While bar 3's step 16 note is held, press Shift + Play again: the held note releases normally (no
-      stuck note), and playback goes on as the transition says
+- [ ] With "transition" set to restart, while bar 3's step 16 note is held, press Shift + Play again:
+      the held note releases normally (no stuck note), and playback restarts from bar 3's first step
 - [ ] Stop during the step 16 note: it releases as it does when you stop during Play
 - [ ] Song 1 (scene 1 then scene 2) selected, stopped in scene 1. Show track 1's bar 3, Shift +
       Play: bar 3 (E) and bar 4 (F) of scene 1, then scene 2's four high Cs right after bar 4, in time
