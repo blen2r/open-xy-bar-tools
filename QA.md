@@ -11,8 +11,8 @@ Report a failure with the section, the line and what you saw or heard. A photo o
 withholding from #620, with a BAR held/released condition), its `loop_bars`, `notify`
 and `play_from` actions (with `notify_for` and `loop_at_bar_end`), its `sequencer_change`
 and `setting` events and its `settings_page` (branches `sdk/bar-loop`, which includes #620, and
-`sdk/extension-settings` of the SDK until they are merged). Current test build: `linux-120zzl-enc-hint`
-(SDK `sdk/bar-loop` at d960d4d with `sdk/extension-settings` at 3b0bf19, Bar tools 252c1b1), not
+`sdk/extension-settings` of the SDK until they are merged). Current test build: `linux-120zzm-bar-end-drop`
+(SDK `sdk/bar-loop` at 57f0001 with `sdk/extension-settings` at 3b0bf19, Bar tools 252c1b1), not
 yet checked on a device. Build it with `sdk.py build ... --extension extensions/bar_tools`. Last
 full pass: OS 1.2.1, SDK `sdk/bar-loop` at 6c618f8 with `sdk/extension-settings` at 0920b01, Bar
 tools v2.0.0, 2026-11-10.
@@ -281,6 +281,7 @@ Next bar:
 - [ ] Still looping bar 1, show bar 3, Shift + Play: "loop off at bar end"; bar 1 finishes its pass,
       then bar 3 plays from its step 1 and on into bar 4, no loop
 - [ ] No loop, show bar 3 during bar 1, Shift + Play: bar 1 plays to its end, then bar 3 from its step 1
+
 "Waiting" below: playing, show bar 3 during bar 1 and press BAR + Shift + Play ("loop at bar end"),
 then do the step before bar 1 ends, while the request is queued. A slow tempo (60 BPM) gives more time.
 
@@ -291,6 +292,8 @@ then do the step before bar 1 ends, while the request is queued. A slow tempo (6
       nothing loops and the new pattern plays on as stock plays it (the old request is dropped, it
       doesn't loop the new pattern). Change it back. Same when changing another track's pattern
       (track 2), or the selected track's length (track 1 to 3 bars; set it back)
+- [ ] Waiting, change track 1 to pattern 3 and back to pattern 1 before the bar ends: the request is
+      still dropped (nothing loops at the bar end, bar 2 plays on)
 - [ ] Waiting near the end of the scene with song 1 selected: the switch happens at the bar end, scene 2
       doesn't sneak in
 - [ ] Nothing looping, BAR + Play: loops the bars playing at once (nothing to wait for)
