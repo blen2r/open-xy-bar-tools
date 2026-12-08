@@ -12,8 +12,8 @@ withholding from #620, with a BAR held/released condition), its `loop_bars`, `no
 and `play_from` actions (with `notify_for` and `loop_at_bar_end`), its `sequencer_change`
 and `setting` events and its `settings_page` (branches `sdk/bar-loop`, which includes #620, and
 `sdk/extension-settings` of the SDK until they are merged). Current test build: `linux-120zzp-enc2`
-(SDK `sdk/bar-loop` at 8b896b2 with `sdk/extension-settings` at 405c0dd, Bar tools 252c1b1), not
-yet checked on a device. Build it with `sdk.py build ... --extension extensions/bar_tools`. Last
+(SDK `sdk/bar-loop` at 8b896b2 with `sdk/extension-settings` at 405c0dd, Bar tools 252c1b1). Its
+previous build, 120zzo (os.ldr f12df3ff…), passed on a device; 120zzp only shortens the list's hint. Build it with `sdk.py build ... --extension extensions/bar_tools`. Last
 full pass: OS 1.2.1, SDK `sdk/bar-loop` at 6c618f8 with `sdk/extension-settings` at 0920b01, Bar
 tools v2.0.0, 2026-11-10.
 
