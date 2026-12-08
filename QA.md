@@ -281,6 +281,9 @@ Next bar:
 - [ ] Still looping bar 1, show bar 3, Shift + Play: "loop off at bar end"; bar 1 finishes its pass,
       then bar 3 plays from its step 1 and on into bar 4, no loop
 - [ ] No loop, show bar 3 during bar 1, Shift + Play: bar 1 plays to its end, then bar 3 from its step 1
+"Waiting" below: playing, show bar 3 during bar 1 and press BAR + Shift + Play ("loop at bar end"),
+then do the step before bar 1 ends, while the request is queued. A slow tempo (60 BPM) gives more time.
+
 - [ ] Waiting (popup shown, bar not ended yet), press BAR + Play: the wait is cancelled, BAR + Play does
       what it does now. Same with plain Play (restarts from the top, nothing happens at the bar end)
 - [ ] Waiting, change the selected bar or edit notes: the wait still happens at the bar end
