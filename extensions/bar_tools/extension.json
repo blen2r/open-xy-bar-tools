@@ -12,7 +12,7 @@
     "notify",
     "play_from"
   ],
-  "settings": {
+  "settings_page": {
     "title": "bar tools",
     "rows": [
       {"label": "transition", "values": ["instant", "restart", "next bar"], "default": "instant"},

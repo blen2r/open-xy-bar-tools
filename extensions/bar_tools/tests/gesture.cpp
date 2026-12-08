@@ -27,7 +27,10 @@ void notify_for(const char* text, u32 ms) { notify(text); shown_ms = ms; }
 u32 waits, wait_at;
 BarLoop waiting;
 bool at_bar_end(const Context&, const BarLoop& l, u32 at) { ++waits; waiting = l; wait_at = at; return !refuse; }
-const Actions actions = {insert, notify, replace, loop, play, notify_for, at_bar_end};
+u32 withholds;
+bool withheld;
+void withhold() { ++withholds; withheld = true; }
+const Actions actions(insert, notify, replace, nullptr, withhold, notify_for, loop, play, at_bar_end);
 
 bool same(const char* a, const char* b) {
     if (!a || !b) return a == b;
@@ -45,16 +48,20 @@ void track(Context& c, u32 t, u8 bars, u8 bar, u8 shown = 0, u32 ticks = 7680) {
     c.sequencer.track[t].bars = bars; c.sequencer.track[t].bar = bar;
     c.sequencer.track[t].shown = shown; c.sequencer.track[t].bar_ticks = ticks;
 }
-// With BAR held the bar menu is on screen, and Shift hides it from `held`;
-// `menu` alone is the bar menu locked open (Shift + BAR), BAR not held. The SDK
-// takes Play there (`taken`) only with BAR held.
+// As the SDK calls it: `held` is another key held (BAR: the bar menu open);
+// `menu` alone is the bar menu locked open (Shift + BAR), BAR not held, which
+// changes nothing for the claims. Play pressed with BAR held fires bar_menu, a
+// withholding claim: Bar tools is asked before stock, and if it withholds, the
+// call after stock has the press not accepted.
 void key(const Context& c, u32 k, bool pressed, u32 held = keys::none, bool accepted = true, bool shift = false,
          bool menu = false) {
-    const u32 screen = menu || held == keys::bar ? screens::bar_menu : 0;
-    const bool taken = pressed && accepted && k == keys::play && held == keys::bar;
-    const Control control = {k, pressed, accepted, held == keys::none && !shift, 0, shift ? keys::none : held, shift,
-                             screen, taken};
-    bar_tools::hooks.queued_control(c, control, actions);
+    (void)menu;
+    const bool unmodified = held == keys::none && !shift;
+    withheld = false;
+    if (pressed && accepted && k == keys::play && held == keys::bar)
+        bar_tools::hooks.queued_control(c, Control(k, pressed, accepted, unmodified, 0, keys::none, true, shift), actions);
+    const Control after(k, pressed, accepted && !withheld, unmodified, 0, keys::none, false, shift);
+    bar_tools::hooks.queued_control(c, after, actions);
 }
 // Hold BAR (and Shift, or not), press a key, let go of both.
 void menu_key(const Context& c, u32 k, bool shift = false) {
@@ -72,7 +79,7 @@ int main() {
     {
         Context c = context(true);
         track(c, 1, 4, 2);
-        const u32 others[] = {keys::m1, keys::m2, keys::m3, keys::m4, keys::record};
+        const u32 others[] = {keys::m1, keys::m1 + 1, keys::m1 + 2, keys::m1 + 3, keys::record};  // M1-M4
         for (u32 k : others) {
             menu_key(c, k); menu_key(c, k, true);
         }
@@ -84,6 +91,7 @@ int main() {
     Context playing = context(true);
     track(playing, 1, 4, 2); track(playing, 0, 2, 0); track(playing, 4, 3, 2);
     menu_key(playing, keys::play);
+    CHECK(withholds == 1);  // stock's Play never ran
     CHECK(loops == 1 && last.bar[1] == 2 && last.bar[0] == 0 && last.bar[4] == 2 && last.bar[5] == no_bar);
     CHECK(popups == 1 && same(said, "bar loop on"));
     // BAR + Play again: off, with a popup; releasing BAR after it is not a bar pick.
@@ -105,8 +113,8 @@ int main() {
     // Again on the bar it already loops: nothing changes.
     menu_key(looped(moved, last), keys::play, true);
     CHECK(loops == 3 && popups == 3);
-    // The menu kept open by pressing Shift first, BAR let go: Play isn't taken
-    // there, so Shift + Play is the one from outside the menu (plays from the
+    // The menu kept open by pressing Shift first, BAR let go: Play isn't
+    // withheld there, so Shift + Play is the one from outside the menu (plays from the
     // shown bar, the loop ending).
     Context kept = looped(moved, last); kept.sequencer.track[1].shown = 3;
     const u32 starts_then = starts;
@@ -149,11 +157,12 @@ int main() {
     const u32 loops_before = loops;
     key(stopped, keys::play, true, keys::none, true, true);
     CHECK(starts == 1 && started_at == 3 * 7680 && loops == loops_before);
-    // Plain Play, a release, or not taken by stock: stock's.
+    // Plain Play, a release, or not taken by stock: stock's (nothing withheld).
+    const u32 withholds_then = withholds;
     key(stopped, keys::play, true);
     key(stopped, keys::play, false, keys::none, true, true);
     key(stopped, keys::play, true, keys::none, false, true);
-    CHECK(starts == 1);
+    CHECK(starts == 1 && withholds == withholds_then);
     // The bar menu locked open (BAR not held): Play is stock's (playback
     // starts), Shift + Play still plays from the shown bar.
     {

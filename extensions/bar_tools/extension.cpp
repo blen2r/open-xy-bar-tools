@@ -9,7 +9,8 @@
 // "transition": at the same place within the bar (instant), from its
 // first step (restart), or once the playing bar ends (next bar). The bar
 // menu's M keys stay stock's, and with the bar menu locked open (Shift + BAR)
-// Play alone is stock's; BAR + Play there keeps the menu open. Popups stay up 2 s, as stock's do; the settings
+// Play alone is stock's; BAR + Play there keeps the menu open (the SDK holds
+// BAR's press back there while a BAR-held claim has an owner). Popups stay up 2 s, as stock's do; the settings
 // page also lists the shortcuts. Picking
 // bars to view or edit them keeps the loop; changing a track's length or scale
 // lines the tracks up again; the SDK stops it when the pattern, the song or
@@ -101,19 +102,22 @@ void go_to_selected(const Context& context, const Actions& actions) {
     if (was_looping) end_loop(context, actions);
 }
 void queued_control(const Context& context, const Control& control, const Actions& actions) {
-    // Play: BAR + Play and BAR + Shift + Play (the bar_menu claim takes Play
-    // in the bar menu with BAR held, so stock's never runs); otherwise Shift +
-    // Play, which stock ignores (Play alone still restarts a loop where it is,
-    // or starts playback with the bar menu locked open).
     if (!control.pressed || !control.accepted || control.key != keys::play) return;
-    if (control.taken) {
+    // BAR + Play and BAR + Shift + Play (the bar_menu claim: Play with BAR
+    // held). Asked before stock, Bar tools keeps the press, and its release,
+    // from stock's Play and acts there.
+    if (control.before_stock) {
+        actions.withhold();
         if (control.shift) loop_selected(context, actions, true);
         else if (looping(context.sequencer)) end_loop(context, actions);
         else if (context.playing) loop_playing(context, actions);
         else loop_selected(context, actions, false);
-    } else if (control.shift) {
-        go_to_selected(context, actions);
+        return;
     }
+    // Shift + Play (the shift_play claim, BAR released), which stock ignores.
+    // Play alone stays stock's: it restarts a loop where it is, or starts
+    // playback with the bar menu locked open.
+    if (control.shift) go_to_selected(context, actions);
 }
 // A track's bar count or scale changed while looping: line every track up
 // with the anchor again, as if the change had come first. Removing the
