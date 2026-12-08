@@ -11,8 +11,8 @@ Report a failure with the section, the line and what you saw or heard. A photo o
 withholding from #620, with a BAR held/released condition), its `loop_bars`, `notify`
 and `play_from` actions (with `notify_for` and `loop_at_bar_end`), its `sequencer_change`
 and `setting` events and its `settings_page` (branches `sdk/bar-loop`, which includes #620, and
-`sdk/extension-settings` of the SDK until they are merged). Current test build: `linux-120zzo-scene-end-hold`
-(SDK `sdk/bar-loop` at 8b896b2 with `sdk/extension-settings` at 3b0bf19, Bar tools 252c1b1), not
+`sdk/extension-settings` of the SDK until they are merged). Current test build: `linux-120zzp-enc2`
+(SDK `sdk/bar-loop` at 8b896b2 with `sdk/extension-settings` at 405c0dd, Bar tools 252c1b1), not
 yet checked on a device. Build it with `sdk.py build ... --extension extensions/bar_tools`. Last
 full pass: OS 1.2.1, SDK `sdk/bar-loop` at 6c618f8 with `sdk/extension-settings` at 0920b01, Bar
 tools v2.0.0, 2026-11-10.
@@ -72,7 +72,7 @@ Play* (hold BAR, and Shift, then press Play).
 ## Settings page
 
 - [ ] Press COM, then M1 for the settings, and turn knob 1 through the pages: after stock's "system"
-      and "midi" there is an **open-xy** page listing "bar tools", "press enc 2 to open" beside it,
+      and "midi" there is an **open-xy** page listing "bar tools", "press enc2 to open" beside it,
       not cut off. Stock's pages work
       as before, and M1 ("back") does what it does in stock, on the open-xy list too
 - [ ] On open-xy, click knob 2 (press and let go without turning): the **bar tools** page opens in its
