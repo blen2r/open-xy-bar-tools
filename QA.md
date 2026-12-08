@@ -7,10 +7,13 @@ these: they can't hear the timing at the loop point or see the screen.
 
 Report a failure with the section, the line and what you saw or heard. A photo of the screen helps.
 
-**Firmware.** Bar tools needs the SDK's `bar_menu` and `shift_play` claims, its `loop_bars`, `notify`
+**Firmware.** Bar tools needs the SDK's `bar_menu` and `shift_play` claims (claim conditions and
+withholding from #620, with a BAR held/released condition), its `loop_bars`, `notify`
 and `play_from` actions (with `notify_for` and `loop_at_bar_end`), its `sequencer_change`
-and `setting` events and its settings pages (branches `sdk/bar-loop` and `sdk/extension-settings` of
-the SDK until they are merged). Build it with `sdk.py build ... --extension extensions/bar_tools`. Last
+and `setting` events and its `settings_page` (branches `sdk/bar-loop`, which includes #620, and
+`sdk/extension-settings` of the SDK until they are merged). Current test build: `linux-120zzk-bar-tools-620`
+(SDK `sdk/bar-loop` at 70a2087 with `sdk/extension-settings` at 0b13046, Bar tools 252c1b1), not
+yet checked on a device. Build it with `sdk.py build ... --extension extensions/bar_tools`. Last
 full pass: OS 1.2.1, SDK `sdk/bar-loop` at 6c618f8 with `sdk/extension-settings` at 0920b01, Bar
 tools v2.0.0, 2026-11-10.
 
@@ -280,6 +283,10 @@ Next bar:
 - [ ] Waiting (popup shown, bar not ended yet), press BAR + Play: the wait is cancelled, BAR + Play does
       what it does now. Same with plain Play (restarts from the top, nothing happens at the bar end)
 - [ ] Waiting, change the selected bar or edit notes: the wait still happens at the bar end
+- [ ] Waiting, change track 1's pattern (to a second pattern) before the bar ends: at the bar end
+      nothing loops and the new pattern plays on as stock plays it (the old request is dropped, it
+      doesn't loop the new pattern). Change it back. Same when changing another track's pattern
+      (track 2), or the selected track's length (track 1 to 3 bars; set it back)
 - [ ] Waiting near the end of the scene with song 1 selected: the switch happens at the bar end, scene 2
       doesn't sneak in
 - [ ] Nothing looping, BAR + Play: loops the bars playing at once (nothing to wait for)
